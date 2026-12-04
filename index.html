@@ -73,7 +73,7 @@
         nav a {
             color: var(--chocolate);
             text-decoration: none;
-            margin: 0 12px;
+            margin: 0 15px;
             font-weight: 600;
             font-size: 0.95rem;
             transition: color 0.3s;
@@ -191,7 +191,8 @@
             align-items: center;
             justify-content: center;
             color: var(--cocoa);
-            font-size: 0.9rem;
+            font-size: 0.95rem;
+            font-weight: 600;
             position: relative;
         }
 
@@ -266,38 +267,6 @@
             margin: auto;
             color: var(--chocolate);
             font-size: 1.05rem;
-        }
-
-        /* آراء العملاء */
-        .reviews-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-        }
-
-        .review-card {
-            background-color: var(--sugar);
-            border: 1px solid var(--sand);
-            border-radius: 15px;
-            padding: 25px;
-        }
-
-        .stars {
-            color: #C68B59;
-            margin-bottom: 10px;
-            font-size: 1.1rem;
-        }
-
-        .review-text {
-            color: var(--chocolate);
-            font-size: 0.95rem;
-            margin-bottom: 12px;
-        }
-
-        .reviewer {
-            font-weight: 700;
-            color: var(--espresso);
-            font-size: 0.9rem;
         }
 
         /* نافذة السلة (Modal) */
@@ -420,7 +389,6 @@
         <nav>
             <a href="#products">المنتجات</a>
             <a href="#about">قصتنا</a>
-            <a href="#reviews">آراء العملاء</a>
         </nav>
         <button class="cart-btn" onclick="toggleCart()">
             <span>السلة</span>
@@ -444,7 +412,7 @@
         </div>
 
         <div class="products-grid" id="products-list">
-            <!-- يتم توليد المنتجات تلقائياً من الجافاسكريبت بالأسفل -->
+            <!-- يتم توليد المنتجات تلقائياً -->
         </div>
     </section>
 
@@ -454,33 +422,8 @@
             <p class="en-brand" style="color: var(--cocoa); font-size: 0.9rem;">OUR STORY</p>
             <h2>عن براند إشراق | IEHRAQ</h2>
             <p>
-                في <strong>إشراق</strong>، نؤمن بأن العناية بالبشرة والجسم هي لحظة دلال يومية تستحقينها. نصنع منتجاتنا بتركيبات دافئة وطبيعية تجمع بين الزبدات المغذية والزيوت النقية لتمنحك ملمساً مخملياً وإشراقة صحية تناسب طبيعة بشرتك.
+                في <strong>إشراق</strong>، نؤمن بأن العناية بالبشرة والجسم هي لحظة دلال يومية تستحقينها. نصنع منتجاتنا بتركيبات دافئة وطبيعية تجمع بين الزبدات المغذية، المقشرات اللطيفة، والخلطات التقليدية الأصيلة لتمنحك ملمساً مخملياً وإشراقة صحية تدوم.
             </p>
-        </div>
-    </section>
-
-    <!-- آراء العملاء -->
-    <section id="reviews">
-        <div class="section-title">
-            <h2>آراء عميلاتنا</h2>
-            <p>تجارب حقيقية مع منتجات إشراق</p>
-        </div>
-        <div class="reviews-grid">
-            <div class="review-card">
-                <div class="stars">★★★★★</div>
-                <p class="review-text">"زبدة الجسم المخفوقة خيالية! ترطيبها عميق جداً وريحتها ناعمة ودافئة وما بتخلي أي أثر دهني مزعج."</p>
-                <div class="reviewer">— سارة م.</div>
-            </div>
-            <div class="review-card">
-                <div class="stars">★★★★★</div>
-                <p class="review-text">"مقشر السكر المستحلب فرق معاي من أول استخدام، بيترك الجسم ناعم ورطب كأنك حاطة لوشن بعد الاستحمام."</p>
-                <div class="reviewer">— ريم ع.</div>
-            </div>
-            <div class="review-card">
-                <div class="stars">★★★★★</div>
-                <p class="review-text">"تعامل راقي وتغليف أنيق جداً، وسيروم الجسم أعطى بشرتي لمعة صحية وناعمة طول اليوم."</p>
-                <div class="reviewer">— ندى ك.</div>
-            </div>
         </div>
     </section>
 
@@ -516,33 +459,40 @@
         // ضعي رقم الواتساب الخاص بك هنا بالصيغة الدولية بدون علامة +
         const WHATSAPP_NUMBER = "249900000000";
 
-        // قائمة المنتجات (يمكنك تعديل الأسماء، الوصف، الأسعار، وروابط الصور بسهولة)
+        // قائمة منتجات إشراق (يمكنك تعديل الأسعار وإضافة روابط الصور هنا)
         const products = [
             {
                 id: 1,
-                name: "زبدة الجسم المخفوقة (Whipped Body Butter)",
-                desc: "ترطيب عميق وغني بزبدة الشيا والزيوت الطبيعية لنعومة تدوم طويلاً.",
-                price: 15000,
-                image: "" // يمكنك وضع رابط الصورة هنا بين علامتي التنصيص
-            },
-            {
-                id: 2,
-                name: "مقشر السكر المستحلب (Emulsified Sugar Scrub)",
-                desc: "يقشر بلطف ويتحول إلى لوشن حليبي عند ملامسة الماء ليترك بشرتك ناعمة.",
+                name: "اسكرب الجسم",
+                desc: "تقشير لطيف وفعال يزيل الجلد الميت ويجدد نعومة البشرة ليتركها ناعمة كالحرير.",
                 price: 12000,
                 image: ""
             },
             {
+                id: 2,
+                name: "زبدة الجسم ترطيب عميق",
+                desc: "تركيبة غنية ومغذية تمنح البشرة الجافة ترطيباً مكثفاً ونعومة مخملية تدوم طويلاً.",
+                price: 15000,
+                image: ""
+            },
+            {
                 id: 3,
-                name: "سيروم الجسم المغذي (Body Glow Serum)",
-                desc: "تركيبة خفيفة سريعة الامتصاص تمنح البشرة توهجاً صحياً وملمساً حريرياً.",
-                price: 14000,
+                name: "زبدة الجسم نايرة",
+                desc: "زبدة مرطبة تمنح بشرتك إشراقة صحية ولمعاناً طبيعياً دافئاً وملمساً ناعماً.",
+                price: 16000,
                 image: ""
             },
             {
                 id: 4,
-                name: "كريم اليوريا المرطب (Urea Repair Cream)",
-                desc: "عناية مكثفة لتنعيم المناطق الجافة وتجديد نعومة البشرة.",
+                name: "صابونية الجسم",
+                desc: "تنظيف عميق وتفتيح لطيف يوحد لون البشرة ويتركها منتعشة ونظيفة دون جفاف.",
+                price: 11000,
+                image: ""
+            },
+            {
+                id: 5,
+                name: "عروكة الجسم",
+                desc: "خلطة طبيعية أصيلة لتنظيف وتنعيم الجسم بعمق وإبراز نضارة البشرة الطبيعية.",
                 price: 13000,
                 image: ""
             }
@@ -555,7 +505,7 @@
             list.innerHTML = products.map(p => `
                 <div class="product-card">
                     <div class="product-img">
-                        ${p.image ? `<img src="${p.image}" alt="${p.name}">` : `<span>صورة المنتج (${p.name.split('(')[0]})</span>`}
+                        ${p.image ? `<img src="${p.image}" alt="${p.name}">` : `<span>${p.name}</span>`}
                     </div>
                     <div class="product-info">
                         <h3>${p.name}</h3>
