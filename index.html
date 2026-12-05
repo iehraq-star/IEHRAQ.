@@ -290,7 +290,7 @@
             max-width: 480px;
             border-radius: 20px;
             padding: 25px;
-            max-height: 85vh;
+            max-height: 88vh;
             overflow-y: auto;
             border: 1px solid var(--sand);
         }
@@ -331,18 +331,57 @@
             color: var(--espresso);
         }
 
-        .customer-inputs input {
+        .delivery-note {
+            font-size: 0.82rem;
+            color: var(--cocoa);
+            margin-top: 6px;
+        }
+
+        .customer-inputs input,
+        .customer-inputs select {
             width: 100%;
             padding: 10px;
             margin-top: 10px;
             border: 1px solid var(--sand);
             border-radius: 10px;
             background-color: var(--ivory);
+            color: var(--espresso);
+            font-size: 0.92rem;
         }
 
-        .whatsapp-checkout {
+        .bankak-box {
+            display: none;
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 12px;
+            background-color: var(--beige);
+            border: 1px solid var(--sand);
+            font-size: 0.88rem;
+            color: var(--espresso);
+        }
+
+        .bankak-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .copy-btn {
+            background-color: var(--chocolate);
+            color: var(--sugar);
+            border: none;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .submit-order-btn {
             width: 100%;
-            background-color: #25D366;
+            background-color: var(--chocolate);
             color: white;
             border: none;
             padding: 14px;
@@ -351,11 +390,24 @@
             font-weight: 700;
             margin-top: 15px;
             cursor: pointer;
-            transition: opacity 0.3s;
+            transition: background 0.3s, opacity 0.3s;
         }
 
-        .whatsapp-checkout:hover {
-            opacity: 0.9;
+        .submit-order-btn:hover {
+            background-color: var(--espresso);
+        }
+
+        .submit-order-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .order-status {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            display: none;
         }
 
         /* الفوتر */
@@ -408,7 +460,7 @@
     <section id="products">
         <div class="section-title">
             <h2>منتجات إشراق</h2>
-            <p>اختاري ما يناسب روتين عنايتك وأضيفيه للسلة للطلب المباشر عبر الواتساب</p>
+            <p>اختاري ما يناسب روتين عنايتك وأضيفيه للسلة لتسجيل طلبك مباشرة</p>
         </div>
 
         <div class="products-grid" id="products-list">
@@ -436,16 +488,36 @@
             </div>
             <div id="cart-items"></div>
             <div style="margin-top: 15px; font-weight: 700; display: flex; justify-content: space-between; color: var(--espresso);">
-                <span>المجموع الكلي:</span>
+                <span>مجموع المنتجات:</span>
                 <span id="cart-total">0 ج.س</span>
             </div>
+            <p class="delivery-note">* يتم إضافة رسوم التوصيل لاحقاً عند تأكيد الطلب.</p>
+
             <div class="customer-inputs">
-                <input type="text" id="cust-name" placeholder="الاسم الكريم">
-                <input type="text" id="cust-address" placeholder="العنوان / الحي للتوصيل">
+                <input type="text" id="cust-name" placeholder="الاسم الكريم" required>
+                <input type="tel" id="cust-phone" placeholder="رقم تلفون العميل (مثال: 09xxxxxxxx)" required>
+                <input type="text" id="cust-address" placeholder="العنوان / الحي للتوصيل" required>
+
+                <select id="payment-method" onchange="handlePaymentChange()">
+                    <option value="">اختر طريقة الدفع</option>
+                    <option value="بنكك">بنكك</option>
+                    <option value="كاش">كاش</option>
+                </select>
+
+                <div class="bankak-box" id="bankak-details">
+                    <div><strong>تفاصيل الدفع عبر بنكك:</strong></div>
+                    <div class="bankak-row">
+                        <span>رقم الحساب: <strong id="bankak-number">8038809</strong></span>
+                        <button type="button" class="copy-btn" onclick="copyBankakNumber()">نسخ الرقم</button>
+                    </div>
+                    <div style="margin-top: 4px;">الاسم: <strong>وعد فيصل عبدالله</strong></div>
+                </div>
             </div>
-            <button class="whatsapp-checkout" onclick="sendToWhatsApp()">
-                إتمام الطلب عبر واتساب 💬
+
+            <button type="button" class="submit-order-btn" id="submit-order-btn" onclick="submitOrderToSheet()">
+                تأكيد الطلب
             </button>
+            <div class="order-status" id="order-status"></div>
         </div>
     </div>
 
@@ -456,45 +528,49 @@
     </footer>
 
     <script>
-        // ضعي رقم الواتساب الخاص بك هنا بالصيغة الدولية بدون علامة +
-        const WHATSAPP_NUMBER = "249900000000";
+        // رابط Google Apps Script الخاص بجدول الطلبات
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoBax401LkMF5tYwkbvIURh_u0GkL6XSLcMWDKf2wsmL7tRtdb5qkMduYw8YiV3Yo/exec";
 
-        // قائمة منتجات إشراق (يمكنك تعديل الأسعار وإضافة روابط الصور هنا)
+        // بيانات حساب بنكك
+        const BANKAK_ACCOUNT = "8038809";
+        const BANKAK_NAME = "وعد فيصل عبدالله";
+
+        // قائمة منتجات إشراق (ضعي أسماء الصور المرفوعة في المستودع داخل image)
         const products = [
             {
                 id: 1,
                 name: "اسكرب الجسم",
                 desc: "تقشير لطيف وفعال يزيل الجلد الميت ويجدد نعومة البشرة ليتركها ناعمة كالحرير.",
                 price: 12000,
-                image: ""
+                image: "scrub.jpg"
             },
             {
                 id: 2,
                 name: "زبدة الجسم ترطيب عميق",
                 desc: "تركيبة غنية ومغذية تمنح البشرة الجافة ترطيباً مكثفاً ونعومة مخملية تدوم طويلاً.",
                 price: 15000,
-                image: ""
+                image: "butter-deep.jpg"
             },
             {
                 id: 3,
                 name: "زبدة الجسم نايرة",
                 desc: "زبدة مرطبة تمنح بشرتك إشراقة صحية ولمعاناً طبيعياً دافئاً وملمساً ناعماً.",
                 price: 16000,
-                image: ""
+                image: "butter-nayra.jpg"
             },
             {
                 id: 4,
                 name: "صابونية الجسم",
                 desc: "تنظيف عميق وتفتيح لطيف يوحد لون البشرة ويتركها منتعشة ونظيفة دون جفاف.",
                 price: 11000,
-                image: ""
+                image: "saboonia.jpg"
             },
             {
                 id: 5,
                 name: "عروكة الجسم",
                 desc: "خلطة طبيعية أصيلة لتنظيف وتنعيم الجسم بعمق وإبراز نضارة البشرة الطبيعية.",
                 price: 13000,
-                image: ""
+                image: "arouka.jpg"
             }
         ];
 
@@ -505,7 +581,10 @@
             list.innerHTML = products.map(p => `
                 <div class="product-card">
                     <div class="product-img">
-                        ${p.image ? `<img src="${p.image}" alt="${p.name}">` : `<span>${p.name}</span>`}
+                        ${p.image
+                            ? `<img src="${p.image}" alt="${p.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"><span style="display:none;">${p.name}</span>`
+                            : `<span>${p.name}</span>`
+                        }
                     </div>
                     <div class="product-info">
                         <h3>${p.name}</h3>
@@ -573,26 +652,88 @@
             updateCartUI();
         }
 
-        function sendToWhatsApp() {
+        function handlePaymentChange() {
+            const method = document.getElementById("payment-method").value;
+            const bankakBox = document.getElementById("bankak-details");
+            bankakBox.style.display = method === "بنكك" ? "block" : "none";
+        }
+
+        function copyBankakNumber() {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(BANKAK_ACCOUNT).catch(() => {});
+            }
+            alert("تم نسخ رقم حساب بنكك: " + BANKAK_ACCOUNT);
+        }
+
+        function showStatus(msg, isError) {
+            const statusEl = document.getElementById("order-status");
+            statusEl.style.display = "block";
+            statusEl.style.backgroundColor = isError ? "#FDECEC" : "#ECF8F0";
+            statusEl.style.color = isError ? "#8A1C1C" : "#1E5631";
+            statusEl.style.border = isError ? "1px solid #F5C2C2" : "1px solid #B7E4C7";
+            statusEl.innerText = msg;
+        }
+
+        async function submitOrderToSheet() {
             if (cart.length === 0) {
-                alert("الرجاء إضافة منتج واحد على الأقل للسلة.");
+                showStatus("الرجاء إضافة منتج واحد على الأقل للسلة.", true);
                 return;
             }
-            const name = document.getElementById("cust-name").value.trim() || "غير محدد";
-            const address = document.getElementById("cust-address").value.trim() || "غير محدد";
 
-            let message = `مرحباً *إشراق | IEHRAQ* ✨\nأرغب في طلب المنتجات التالية:\n\n`;
-            cart.forEach((item, index) => {
-                message += `${index + 1}. ${item.name} (الكمية: ${item.qty}) - ${(item.price * item.qty).toLocaleString()} ج.س\n`;
-            });
+            const name = document.getElementById("cust-name").value.trim();
+            const phone = document.getElementById("cust-phone").value.trim();
+            const address = document.getElementById("cust-address").value.trim();
+            const paymentMethod = document.getElementById("payment-method").value;
 
-            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-            message += `\n*المجموع الكلي:* ${total.toLocaleString()} ج.س\n`;
-            message += `*الاسم:* ${name}\n`;
-            message += `*العنوان:* ${address}`;
+            if (!name || !phone || !address || !paymentMethod) {
+                showStatus("يرجى تعبئة الاسم، رقم التلفون، العنوان، واختيار طريقة الدفع.", true);
+                return;
+            }
 
-            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-            window.open(url, "_blank");
+            const btn = document.getElementById("submit-order-btn");
+            btn.disabled = true;
+            btn.innerText = "جاري إرسال الطلب...";
+
+            const orderId = "IEH-" + Date.now().toString().slice(-6);
+            const itemsSummary = cart
+                .map(item => `${item.name} ×${item.qty} (${(item.price * item.qty).toLocaleString()} ج.س)`)
+                .join(" | ");
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            const payload = {
+                orderId: orderId,
+                name: name,
+                phone: phone,
+                paymentMethod: paymentMethod,
+                bankakAccount: paymentMethod === "بنكك" ? `${BANKAK_ACCOUNT} (${BANKAK_NAME})` : "",
+                address: address,
+                deliveryNote: "يُضاف لاحقاً",
+                items: itemsSummary,
+                total: totalAmount + " ج.س"
+            };
+
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+
+                showStatus(`تم تسجيل طلبك بنجاح (رقم الطلب: ${orderId}). سيتم إضافة سعر التوصيل لاحقاً.`, false);
+                cart = [];
+                updateCartUI();
+                document.getElementById("cust-name").value = "";
+                document.getElementById("cust-phone").value = "";
+                document.getElementById("cust-address").value = "";
+                document.getElementById("payment-method").value = "";
+                handlePaymentChange();
+            } catch (err) {
+                showStatus("تعذر إرسال الطلب الآن، يرجى المحاولة مرة أخرى.", true);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "تأكيد الطلب";
+            }
         }
 
         renderProducts();
