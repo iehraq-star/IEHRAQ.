@@ -514,7 +514,7 @@
                 </div>
             </div>
 
-            <button type="button" class="submit-order-btn" id="submit-order-btn" onclick="submitOrderToSheet()">
+            <button type="button" class="submit-order-btn" id="submit-order-btn" onclick="submitOrder()">
                 تأكيد الطلب
             </button>
             <div class="order-status" id="order-status"></div>
@@ -528,8 +528,8 @@
     </footer>
 
     <script>
-        // رابط Google Apps Script الخاص بجدول الطلبات
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoBax401LkMF5tYwkbvIURh_u0GkL6XSLcMWDKf2wsmL7tRtdb5qkMduYw8YiV3Yo/exec";
+        // رابط Formspree لاستقبال طلبات السلة
+        const FORMSPREE_URL = "https://formspree.io/f/xdezkqbr";
 
         // بيانات حساب بنكك
         const BANKAK_ACCOUNT = "8038809";
@@ -674,7 +674,7 @@
             statusEl.innerText = msg;
         }
 
-        async function submitOrderToSheet() {
+        async function submitOrder() {
             if (cart.length === 0) {
                 showStatus("الرجاء إضافة منتج واحد على الأقل للسلة.", true);
                 return;
@@ -697,39 +697,46 @@
             const orderId = "IEH-" + Date.now().toString().slice(-6);
             const itemsSummary = cart
                 .map(item => `${item.name} ×${item.qty} (${(item.price * item.qty).toLocaleString()} ج.س)`)
-                .join(" | ");
+                .join("\n");
             const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
 
             const payload = {
-                orderId: orderId,
-                name: name,
-                phone: phone,
-                paymentMethod: paymentMethod,
-                bankakAccount: paymentMethod === "بنكك" ? `${BANKAK_ACCOUNT} (${BANKAK_NAME})` : "",
-                address: address,
-                deliveryNote: "يُضاف لاحقاً",
-                items: itemsSummary,
-                total: totalAmount + " ج.س"
+                _subject: `طلب جديد من موقع إشراق (${orderId}) - ${name}`,
+                "رقم الطلب": orderId,
+                "اسم العميل": name,
+                "رقم التلفون": phone,
+                "طريقة الدفع": paymentMethod,
+                "بيانات بنكك": paymentMethod === "بنكك" ? `${BANKAK_ACCOUNT} - ${BANKAK_NAME}` : "كاش عند الاستلام",
+                "العنوان": address,
+                "المنتجات المطلوبة": itemsSummary,
+                "مجموع المنتجات": totalAmount.toLocaleString() + " ج.س",
+                "ملاحظة التوصيل": "يُضاف سعر التوصيل لاحقاً"
             };
 
             try {
-                await fetch(GOOGLE_SCRIPT_URL, {
+                const response = await fetch(FORMSPREE_URL, {
                     method: "POST",
-                    mode: "no-cors",
-                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
                     body: JSON.stringify(payload)
                 });
 
-                showStatus(`تم تسجيل طلبك بنجاح (رقم الطلب: ${orderId}). سيتم إضافة سعر التوصيل لاحقاً.`, false);
-                cart = [];
-                updateCartUI();
-                document.getElementById("cust-name").value = "";
-                document.getElementById("cust-phone").value = "";
-                document.getElementById("cust-address").value = "";
-                document.getElementById("payment-method").value = "";
-                handlePaymentChange();
+                if (response.ok) {
+                    showStatus(`تم استلام طلبك بنجاح (رقم الطلب: ${orderId}). سيتم إضافة سعر التوصيل لاحقاً.`, false);
+                    cart = [];
+                    updateCartUI();
+                    document.getElementById("cust-name").value = "";
+                    document.getElementById("cust-phone").value = "";
+                    document.getElementById("cust-address").value = "";
+                    document.getElementById("payment-method").value = "";
+                    handlePaymentChange();
+                } else {
+                    showStatus("حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى.", true);
+                }
             } catch (err) {
-                showStatus("تعذر إرسال الطلب الآن، يرجى المحاولة مرة أخرى.", true);
+                showStatus("تعذر الاتصال بالخادم، يرجى التحقق من الإنترنت والمحاولة مرة أخرى.", true);
             } finally {
                 btn.disabled = false;
                 btn.innerText = "تأكيد الطلب";
